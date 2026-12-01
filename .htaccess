@@ -1,0 +1,22 @@
+# KitaKita: when the whole project folder is inside htdocs (XAMPP) or public_html (hosting),
+# every request is sent into public/. That keeps .env, src/, database/ and storage/ (uploaded IDs)
+# out of reach of the browser. This file works on its own, even if public/.htaccess is ignored.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Already inside public/: stop here (prevents a loop)
+    RewriteRule ^public/ - [L]
+
+    # The app page and the API go straight to the front controller
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule ^api(/.*)?$ public/index.php [L,QSA]
+
+    # Everything else (style.css, script.js, images) is looked up inside public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
