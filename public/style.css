@@ -738,6 +738,92 @@ body.doc-viewer-open { overflow: hidden; }
   .table td.text-end.text-nowrap .btn:last-child { margin-bottom: 0 !important; }
 }
 
+/* ---------- Shift monitoring progress tracker ---------- */
+.shift-card { position: relative; }
+.shift-details { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.shift-detail { font-size: 0.82rem; color: var(--kk-muted); display: flex; align-items: center; gap: 0.35rem; }
+.shift-detail .pay { color: var(--kk-fg); }
+
+.shift-progress {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  position: relative;
+  padding: 0.75rem 0 0.25rem;
+}
+.shift-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+/* connecting line between dots */
+.shift-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: calc(50% + 15px);
+  width: calc(100% - 30px);
+  height: 2px;
+  background: var(--kk-border);
+}
+.shift-step.done:not(:last-child)::after { background: var(--kk-brand); }
+.shift-step.active:not(:last-child)::after {
+  background: linear-gradient(90deg, var(--kk-brand) 50%, var(--kk-border) 50%);
+}
+
+.step-dot {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem;
+  background: var(--kk-surface);
+  border: 2px solid var(--kk-border);
+  color: var(--kk-muted);
+  position: relative;
+  z-index: 1;
+  transition: all 0.2s ease;
+}
+.shift-step.done .step-dot {
+  background: var(--kk-brand);
+  border-color: var(--kk-brand);
+  color: #fff;
+}
+.shift-step.active .step-dot {
+  border-color: var(--kk-brand);
+  color: var(--kk-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--kk-brand) 20%, transparent);
+}
+.step-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 0.4rem;
+  color: var(--kk-muted);
+  line-height: 1.2;
+}
+.shift-step.done .step-label,
+.shift-step.active .step-label { color: var(--kk-fg); }
+.step-time {
+  font-size: 0.65rem;
+  color: var(--kk-muted);
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 575.98px) {
+  .shift-progress { flex-direction: column; align-items: flex-start; gap: 0; padding-left: 0.5rem; }
+  .shift-step { flex-direction: row; align-items: center; gap: 0.5rem; text-align: left; }
+  .shift-step:not(:last-child)::after {
+    top: 30px; left: 14px; width: 2px; height: calc(100% - 10px);
+  }
+  .shift-step.active:not(:last-child)::after {
+    background: linear-gradient(180deg, var(--kk-brand) 50%, var(--kk-border) 50%);
+  }
+  .step-label { margin-top: 0; }
+  .step-time { margin-top: 0; margin-left: 0.3rem; }
+}
+
 /* ---------- Phones and small tablets: every data table turns into stacked cards (no sideways scrolling) ---------- */
 @media (max-width: 767.98px) {
   .table-responsive { overflow-x: visible; }

@@ -99,6 +99,9 @@ Route::group('/api', ['api.guard', 'api.envelope'], function () {
     Route::post('/applications/{id}/accept', [ApplicationController::class, 'applicationAccept'])->middleware(['auth', 'role:employer']);
     Route::post('/applications/{id}/reject', [ApplicationController::class, 'applicationReject'])->middleware(['auth', 'role:employer']);
     Route::post('/applications/{id}/complete', [ApplicationController::class, 'applicationComplete'])->middleware(['auth', 'role:employer']);
+    Route::post('/applications/{id}/checkin', [ApplicationController::class, 'applicationCheckin'])->middleware(['auth', 'role:student']);
+    Route::post('/applications/{id}/checkout', [ApplicationController::class, 'applicationCheckout'])->middleware(['auth', 'role:student']);
+    Route::get('/me/shifts', [ApplicationController::class, 'myShifts'])->middleware(['auth', 'role:student']);
     Route::post('/applications/{id}/rating', [ApplicationController::class, 'applicationRate'])->middleware(['auth', 'role:student,employer']);
 
     // --- employer ---

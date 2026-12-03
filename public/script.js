@@ -46,7 +46,7 @@ const SCREEN_TITLE = {
   register: 'Create an account', otp: 'Verify your account', forgot: 'Reset your password'
 };
 const VIEW_TITLE = {
-  'student-jobs': 'Browse jobs', 'student-applications': 'My applications', profile: 'My profile',
+  'student-jobs': 'Browse jobs', 'student-applications': 'My applications', 'student-shifts': 'My shifts', profile: 'My profile',
   'employer-dashboard': 'Dashboard', 'employer-post': 'Post a job', 'employer-jobs': 'My postings',
   'employer-applicants': 'Applicants', 'admin-dashboard': 'Admin dashboard', 'admin-verifications': 'Verifications',
   'admin-reports': 'Reports', 'admin-users': 'Users', 'admin-applications': 'Applications', 'admin-jobs': 'Job posts',
@@ -1186,7 +1186,7 @@ let pendingJobFilter = null; // "view applicants" on My postings jumps here with
 
 // Which element(s) show a spinner / error while a view loads.
 const VIEW_TARGETS = {
-  'student-jobs': ['#jobList'], 'student-applications': ['#applicationList'], 'profile': ['#docList'],
+  'student-jobs': ['#jobList'], 'student-applications': ['#applicationList'], 'student-shifts': ['#shiftList'], 'profile': ['#docList'],
   'employer-dashboard': ['#empStats', '#empRecent'], 'employer-post': [], 'employer-jobs': ['#empJobList'],
   'employer-applicants': ['#applicantList'],
   'admin-dashboard': ['#adminStats', '#adminPendingPreview', '#adminReportPreview'],
@@ -1521,6 +1521,94 @@ renderers['student-applications'] = async function (t) {
   }).join('') : emptyState('card-checklist', "You haven't applied to any jobs yet.",
     '<button class="btn btn-brand btn-sm" data-action="go" data-id="student-jobs">Browse jobs</button>');
 };
+
+/* ---------- shift monitoring (student) ---------- */
+renderers['student-shifts'] = async function (t) {
+  const data = await api('GET', '/me/shifts');
+  if (t !== renderToken) return;
+  const shifts = data.items || [];
+
+  shifts.forEach(s => { appCache[s.application_id] = s; });
+
+  $('#shiftList').innerHTML = shifts.length ? shifts.map(s => {
+    const job = s.job;
+    const emp = s.employer;
+
+    // determine which step we're on
+    const checkedIn = !!s.checked_in_at;
+    const completed = s.status === 'completed';
+
+    let step = 0;                           // 0 = accepted only
+    if (checkedIn && !completed) step = 1;  // checked in, working
+    if (completed) step = 2;                // checked out / done
+
+    const steps = [
+      { label: 'Application accepted', icon: 'bi-check-circle-fill' },
+      { label: 'Checked in',           icon: 'bi-box-arrow-in-right' },
+      { label: completed ? 'Checked out' : 'Check out', icon: 'bi-box-arrow-right' }
+    ];
+
+    const stepsHtml = steps.map((st, i) => {
+      let cls = 'shift-step';
+      if (i < step || (i === step && (i === 0 || completed))) cls += ' done';
+      else if (i === step && !completed && (i === 1)) cls += ' active';
+      else if (i === 0 && step === 0) cls += ' active';
+      return `
+        <div class="${cls}">
+          <div class="step-dot"><i class="bi ${st.icon}"></i></div>
+          <span class="step-label">${st.label}</span>
+          ${i === 0 ? `<span class="step-time">${fmtDate(s.decided_at)}</span>` : ''}
+          ${i === 1 && checkedIn ? `<span class="step-time">${fmtDateTime(s.checked_in_at)}</span>` : ''}
+          ${i === 2 && completed ? `<span class="step-time">${fmtDateTime(s.completed_at)}</span>` : ''}
+        </div>`;
+    }).join('');
+
+    // action buttons
+    let actionBtn = '';
+    if (!checkedIn && !completed) {
+      actionBtn = `<button class="btn btn-brand btn-sm" data-action="checkin" data-id="${s.application_id}"><i class="bi bi-box-arrow-in-right"></i> Check in</button>`;
+    } else if (checkedIn && !completed) {
+      actionBtn = `<button class="btn btn-brand btn-sm" data-action="checkout" data-id="${s.application_id}"><i class="bi bi-box-arrow-right"></i> Check out</button>`;
+    } else if (completed && s.can_rate) {
+      actionBtn = `<button class="btn btn-brand btn-sm" data-action="rate-employer" data-id="${s.application_id}"><i class="bi bi-star"></i> Rate employer</button>`;
+    } else if (completed && s.my_rating) {
+      actionBtn = myRatingHtml(s.my_rating);
+    }
+
+    const statusLabel = completed ? 'Completed' : (checkedIn ? 'Working now' : 'In progress');
+    const statusTone  = completed ? 'primary' : 'success';
+
+    return `
+      <div class="row-card shift-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h2 class="h6 fw-bold mb-1">${esc(job.title)}</h2>
+            <div class="small text-muted">${esc(emp.employer_name)} ${verifiedMark(emp)} ${ratingHtml(emp)}</div>
+          </div>
+          <span class="badge bg-${statusTone}-subtle text-${statusTone}-emphasis">${statusLabel}</span>
+        </div>
+
+        <div class="shift-details mb-3">
+          <div class="shift-detail"><i class="bi bi-calendar3"></i> ${esc(job.schedule_text || 'Flexible')}</div>
+          <div class="shift-detail"><i class="bi bi-geo-alt"></i> ${esc(job.location_text)}</div>
+          <div class="shift-detail"><i class="bi bi-cash-coin"></i> ${payHtml(job)}</div>
+        </div>
+
+        <div class="shift-progress">${stepsHtml}</div>
+
+        <div class="d-flex gap-2 mt-3">
+          ${actionBtn}
+          <button class="btn btn-sm btn-outline-brand" data-action="open-chat" data-id="${s.application_id}"><i class="bi bi-chat-dots"></i> Message</button>
+        </div>
+      </div>`;
+  }).join('') : emptyState('clock-history', "No active or recent shifts.",
+    '<button class="btn btn-brand btn-sm" data-action="go" data-id="student-jobs">Browse jobs</button>');
+};
+
+// date+time formatter for shift timestamps
+const fmtDateTime = iso => iso ? new Date(iso).toLocaleString('en-PH', {
+  month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+}) : '';
 
 /* ---------- profile page (also the first-time "complete your profile" step) ---------- */
 let pfPicker = null;      // employer business address picker
@@ -2560,6 +2648,16 @@ const actions = {
   'apply':        id => applyToJob(id),
   'more-jobs':    () => loadMoreJobs(),
   'load-route':   id => loadRoute(Number(id)),
+  'checkin':      id => confirmAction('Check in to this shift?', async () => {
+    await api('POST', `/applications/${id}/checkin`);
+    toast('Checked in! Your employer has been notified.', 'success');
+    return refresh();
+  }),
+  'checkout':     id => confirmAction('Check out of this shift? This will mark the job as completed.', async () => {
+    await api('POST', `/applications/${id}/checkout`);
+    toast('Checked out! You can now rate your employer.', 'success');
+    return refresh();
+  }),
   'withdraw':     id => confirmAction('Withdraw this application?', async () => {
     await api('POST', `/applications/${id}/withdraw`);
     toast('Application withdrawn.', 'info');

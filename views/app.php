@@ -540,6 +540,7 @@
       <nav class="drawer-nav d-none" data-drawer-nav="student" aria-label="Job seeker menu">
         <button class="drawer-link" data-action="go" data-id="student-jobs"><i class="bi bi-search"></i> Browse jobs</button>
         <button class="drawer-link" data-action="go" data-id="student-applications"><i class="bi bi-card-checklist"></i> My applications</button>
+        <button class="drawer-link" data-action="go" data-id="student-shifts"><i class="bi bi-clock-history"></i> My shifts</button>
         <button class="drawer-link" data-action="go" data-id="messages"><i class="bi bi-chat-dots"></i> Messages <span class="badge rounded-pill text-bg-danger ms-auto d-none" data-msg-badge></span></button>
         <button class="drawer-link" data-action="go" data-id="availability"><i class="bi bi-calendar-week"></i> My availability</button>
         <button class="drawer-link" data-action="go" data-id="profile"><i class="bi bi-person-vcard"></i> My profile</button>
@@ -584,6 +585,7 @@
           <nav class="side-nav d-none" data-role-nav="student" aria-label="Job seeker menu">
             <button class="side-link" data-action="go" data-id="student-jobs"><i class="bi bi-search"></i> Browse jobs</button>
             <button class="side-link" data-action="go" data-id="student-applications"><i class="bi bi-card-checklist"></i> My applications</button>
+            <button class="side-link" data-action="go" data-id="student-shifts"><i class="bi bi-clock-history"></i> My shifts</button>
             <button class="side-link" data-action="go" data-id="messages"><i class="bi bi-chat-dots"></i> Messages <span class="badge rounded-pill text-bg-danger ms-auto d-none" data-msg-badge></span></button>
             <button class="side-link" data-action="go" data-id="availability"><i class="bi bi-calendar-week"></i> My availability</button>
             <button class="side-link" data-action="go" data-id="profile"><i class="bi bi-person-vcard"></i> My profile</button>
@@ -665,6 +667,13 @@
           <h1 class="h3 fw-bold mb-1">My applications</h1>
           <p class="text-muted">You can have up to 2 pending applications at a time.</p>
           <div id="applicationList"></div>
+        </section>
+
+        <!-- ================= MY SHIFTS (job seeker shift monitoring) ================= -->
+        <section class="view d-none" id="view-student-shifts">
+          <h1 class="h3 fw-bold mb-1">My shifts</h1>
+          <p class="text-muted">Track your active and completed shifts.</p>
+          <div id="shiftList"></div>
         </section>
 
         <!-- ================= PROFILE (job seeker + employer; also the first-time setup) ================= -->

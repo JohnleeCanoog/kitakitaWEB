@@ -91,6 +91,7 @@ CREATE TABLE `applications` (
   `status_reason` varchar(255) DEFAULT NULL,
   `applied_at` datetime NOT NULL DEFAULT current_timestamp(),
   `decided_at` datetime DEFAULT NULL,
+  `checked_in_at` datetime DEFAULT NULL,
   `completed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`application_id`),
   UNIQUE KEY `uq_application_job_student` (`job_id`,`student_id`),
